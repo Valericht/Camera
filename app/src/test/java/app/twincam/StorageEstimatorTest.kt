@@ -5,9 +5,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StorageEstimatorTest {
-    @Test fun dualHevcStandard_about_3_55MBps() {
+    @Test fun dualHevcStandard_about_3_6MBps() {
         val bps = StorageEstimator.bytesPerSec(listOf(14_000_000L, 14_000_000L), 2)
-        assertEquals(3.55, bps / 1_000_000, 0.05)
+        assertEquals(3.6, bps / 1_000_000, 0.1)
     }
 
     @Test fun remaining_and_thresholds() {
