@@ -108,7 +108,7 @@ private fun PreviewArea(vm: CameraViewModel, ui: UiState, videoPipeline: Boolean
         .onSizeChanged { size = it }
     ) {
         if (videoPipeline) {
-            AndroidView(Modifier.fillMaxSize(), factory = { c ->
+            AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
                 SurfaceView(c).apply {
                     holder.addCallback(object : SurfaceHolder.Callback {
                         override fun surfaceCreated(h: SurfaceHolder) {}
@@ -118,7 +118,7 @@ private fun PreviewArea(vm: CameraViewModel, ui: UiState, videoPipeline: Boolean
                 }
             })
         } else {
-            AndroidView(Modifier.fillMaxSize(), factory = { c -> PreviewView(c).also { vm.onPhotoSurfaceProvider(it.surfaceProvider) } })
+            AndroidView(modifier = Modifier.fillMaxSize(), factory = { c -> PreviewView(c).also { vm.onPhotoSurfaceProvider(it.surfaceProvider) } })
         }
         if (ui.overlays.grid) GridOverlay(Modifier.fillMaxSize())
         if (ui.mode == CaptureMode.DUAL && ui.overlays.safeZone) SafeZoneOverlay(ui.uprightW, ui.uprightH, Modifier.fillMaxSize())
