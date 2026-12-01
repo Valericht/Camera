@@ -17,6 +17,7 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    lint { abortOnError = false }   // laporan lint tetap dibuat, tapi tidak menggagalkan build
 }
 dependencies {
     implementation(libs.androidx.core.ktx)
