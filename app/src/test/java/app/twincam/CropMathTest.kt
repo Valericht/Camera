@@ -26,4 +26,21 @@ class CropMathTest {
         val s = CropMath.safeZone(a, b)
         assertEquals(0.75f, s.w, eps); assertEquals(0.4219f, s.h, eps)
     }
+
+    @Test fun stRotation_flipOnly_is_zero() {
+        assertEquals(0, CropMath.stRotationDeg(1f, 0f))
+    }
+
+    @Test fun stRotation_detects_90_and_270() {
+        assertEquals(90, CropMath.stRotationDeg(0f, -1f))
+        assertEquals(270, CropMath.stRotationDeg(0f, 1f))
+        assertEquals(180, CropMath.stRotationDeg(-1f, 0f))
+    }
+
+    @Test fun extraRotation_subtracts_whatStMatrixAlreadyDid() {
+        assertEquals(90, CropMath.extraRotationDeg(90, 0))
+        assertEquals(0, CropMath.extraRotationDeg(90, 90))
+        assertEquals(270, CropMath.extraRotationDeg(270, 0))
+        assertEquals(180, CropMath.extraRotationDeg(90, 270))
+    }
 }

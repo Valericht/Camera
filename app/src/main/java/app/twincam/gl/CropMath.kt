@@ -19,6 +19,19 @@ object CropMath {
         }
     }
 
+    /**
+     * Rotasi konten (derajat searah jarum jam, kelipatan 90) yang SUDAH dikandung matriks SurfaceTexture.
+     * [m0] = stMatrix[0], [m1] = stMatrix[1] (kolom-major). Matriks flip-Y biasa → 0.
+     */
+    fun stRotationDeg(m0: Float, m1: Float): Int {
+        val deg = Math.toDegrees(Math.atan2((-m1).toDouble(), m0.toDouble()))
+        return (((Math.round(deg / 90.0).toInt() * 90) % 360) + 360) % 360
+    }
+
+    /** Rotasi tambahan yang masih perlu dilakukan shader agar gambar tegak (portrait). */
+    fun extraRotationDeg(sensorOrientation: Int, stRotation: Int): Int =
+        (((sensorOrientation - stRotation) % 360) + 360) % 360
+
     fun safeZone(a: NormRect, b: NormRect) =
         NormRect(maxOf(a.l, b.l), maxOf(a.t, b.t), minOf(a.r, b.r), minOf(a.b, b.b))
 }

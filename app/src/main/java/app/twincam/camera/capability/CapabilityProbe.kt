@@ -23,6 +23,9 @@ data class CameraCaps(
     val isoRange: IntArray?, val exposureRangeNs: LongArray?, val minFocusDiopter: Float,
     val hlg10: Boolean,
     val activeW: Int = 4000, val activeH: Int = 3000,
+    val tonemapModes: List<Int> = emptyList(),
+    val nrModes: List<Int> = emptyList(),
+    val edgeModes: List<Int> = emptyList(),
 )
 
 data class CodecCaps(val hevc: Boolean, val hevcMain10: Boolean, val h264: Boolean)
@@ -92,6 +95,9 @@ class CapabilityProbe(private val context: Context) {
                 hlg10 = profiles != null,
                 activeW = c.get(CC.SENSOR_INFO_ACTIVE_ARRAY_SIZE)?.width() ?: 4000,
                 activeH = c.get(CC.SENSOR_INFO_ACTIVE_ARRAY_SIZE)?.height() ?: 3000,
+                tonemapModes = c.get(CC.TONEMAP_AVAILABLE_TONE_MAP_MODES)?.toList() ?: emptyList(),
+                nrModes = c.get(CC.NOISE_REDUCTION_AVAILABLE_NOISE_REDUCTION_MODES)?.toList() ?: emptyList(),
+                edgeModes = c.get(CC.EDGE_AVAILABLE_EDGE_MODES)?.toList() ?: emptyList(),
             )
         }
         // Satu kamera per sisi: ambil id numerik terkecil (biasanya kamera utama).

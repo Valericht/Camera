@@ -9,7 +9,7 @@ class FocusAndProMappingTest {
     @Test fun center_tap_maps_to_sensor_center_for_all_orientations() {
         for (o in listOf(0, 90, 180, 270)) {
             val p = FocusMapper.toSensor(0.5f, 0.5f, 3f / 4f, 1920, 2560, o, false, 4000, 3000)
-            assertEquals(2000.0, p.x.toDouble(), 2.0); assertEquals(1500.0, p.y.toDouble(), 2.0)
+            assertEquals(2000, p.x.toDouble(), 2.0); assertEquals(1500, p.y.toDouble(), 2.0)
         }
     }
 

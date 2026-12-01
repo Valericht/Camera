@@ -5,17 +5,21 @@ import android.content.Context
 import android.provider.MediaStore
 import app.twincam.core.Tag
 import app.twincam.core.logW
+import app.twincam.gl.Shaders
 import kotlin.math.pow
 
 /** LUT .cube 33³: LOG⁻¹ lalu linear→Rec.709 (AC-04.3). Ditulis sekali saat LOG pertama kali dinyalakan. */
 object LutWriter {
     const val SIZE = 33
 
-    fun invLog(y: Double, k: Double): Double = (2.0.pow(y * (Math.log(1 + k) / Math.log(2.0))) - 1) / k
+    fun invLog(y: Double, k: Double): Double {
+        val n = ((y - Shaders.LOG_LO) / (Shaders.LOG_HI - Shaders.LOG_LO)).coerceIn(0.0, 1.0)
+        return (2.0.pow(n * (Math.log(1 + k) / Math.log(2.0))) - 1) / k
+    }
     fun linToRec709(x: Double): Double =
         if (x < 0.018) 4.5 * x else 1.099 * x.pow(0.45) - 0.099
 
-    fun buildCube(k: Double = 32.0): String {
+    fun buildCube(k: Double = Shaders.LOG_K.toDouble()): String {
         val sb = StringBuilder(SIZE * SIZE * SIZE * 24)
         sb.append("# TwinCam LOG -> Rec.709 (K=").append(k).append(")\n")
         sb.append("TITLE \"TwinCam_LOG_to_Rec709\"\nLUT_3D_SIZE ").append(SIZE).append("\n")

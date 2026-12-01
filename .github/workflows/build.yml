@@ -16,12 +16,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Tanpa gradle wrapper di repo: pakai Gradle 8.10.2 (kompatibel dengan AGP 8.7.x)
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
 
       - name: Build + test + lint
-        run: gradle assembleDebug testDebugUnitTest lintDebug --continue --stacktrace
+        run: gradle assembleDebug testDebugUnitTest lintDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         if: always()

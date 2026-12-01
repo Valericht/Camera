@@ -147,7 +147,8 @@ class RecordingCoordinator(private val context: Context, private val scope: Coro
         val fps = c.fps
         val tenBit = c.log && c.mode != CaptureMode.DUAL && rep.codecs.hevcMain10
         if (c.log && c.mode != CaptureMode.DUAL && !tenBit) emit(R.string.msg_log_8bit)
-        gl = GlPipeline(fps, tenBit).also { it.start(); it.zebra = zebra; it.peaking = peaking }
+        gl = GlPipeline(fps, tenBit).also { it.start(); it.zebra = zebra; it.peaking = peaking
+            it.previewLog = c.log && c.mode != CaptureMode.DUAL }
         swapper = CameraSwapper(cam, gl!!)
 
         // Pilih sumber untuk kedua kamera sekarang (dipakai ulang saat swap).
@@ -201,6 +202,7 @@ class RecordingCoordinator(private val context: Context, private val scope: Coro
         fps = cfg?.fps ?: 30, zoom = zoom, evIndex = evIndex,
         wantOis = cfg?.stabilize ?: true, wantEis = cfg?.stabilize ?: true,
         pro = proByCam[k.id] ?: ProValues(), focusPoint = focusPoint,
+        rawLook = cfg?.let { it.log && it.mode != CaptureMode.DUAL } ?: false,
     )
 
     private fun applyParams() { curCaps?.let { cam.apply(paramsFor(it)) } }

@@ -5,6 +5,11 @@ import app.twincam.core.Tag
 import app.twincam.core.logE
 
 object Shaders {
+    /** Kurva LOG: out = LO + (HI-LO) * log2(1+K*lin)/log2(1+K). Hitam terangkat, putih tidak clip → tampak flat. */
+    const val LOG_K = 16f
+    const val LOG_LO = 0.09f
+    const val LOG_HI = 0.82f
+
     const val VERTEX = """#version 300 es
 in vec4 aPos;
 in vec2 aUv;
@@ -38,7 +43,7 @@ void main() {
     vec3 c = texture(uTex, vUv).rgb;
     if (uLogOn == 1) {
         vec3 lin = srgbToLinear(c);
-        c = log2(1.0 + uK * lin) / log2(1.0 + uK);
+        c = vec3(${LOG_LO}) + (${LOG_HI} - ${LOG_LO}) * log2(1.0 + uK * lin) / log2(1.0 + uK);
     }
     if (uZebra == 1 && luma(c) >= 0.95) {
         float stripe = step(0.5, fract((gl_FragCoord.x + gl_FragCoord.y) / 16.0));
@@ -68,7 +73,7 @@ void main() {
     vec3 c = texture(uTex, vUv).rgb;
     if (uLogOn == 1) {
         vec3 lin = srgbToLinear(c);
-        c = log2(1.0 + uK * lin) / log2(1.0 + uK);
+        c = vec3(${LOG_LO}) + (${LOG_HI} - ${LOG_LO}) * log2(1.0 + uK * lin) / log2(1.0 + uK);
     }
     oColor = vec4(c, 1.0);
 }"""

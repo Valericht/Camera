@@ -18,6 +18,8 @@ data class RequestParams(
     val wantEis: Boolean = true,
     val pro: ProValues = ProValues(),
     val focusPoint: SensorPoint? = null,
+    /** LOG aktif: minta ISP sedatar mungkin (tonemap sRGB netral, tanpa efek/NR/edge agresif). */
+    val rawLook: Boolean = false,
 )
 
 object RequestFactory {
@@ -38,6 +40,20 @@ object RequestFactory {
         b.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, p.evIndex)
         if (p.wantEis && caps.eis) b.set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_ON)
         if (p.wantOis && caps.ois) b.set(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON)
+
+        if (p.rawLook) {
+            b.set(CaptureRequest.CONTROL_EFFECT_MODE, CameraMetadata.CONTROL_EFFECT_MODE_OFF)
+            b.set(CaptureRequest.CONTROL_SCENE_MODE, CameraMetadata.CONTROL_SCENE_MODE_DISABLED)
+            // sRGB netral: juga membuat srgbToLinear() di shader LOG benar.
+            if (caps.tonemapModes.contains(CameraMetadata.TONEMAP_MODE_PRESET_CURVE)) {
+                b.set(CaptureRequest.TONEMAP_MODE, CameraMetadata.TONEMAP_MODE_PRESET_CURVE)
+                b.set(CaptureRequest.TONEMAP_PRESET_CURVE, CameraMetadata.TONEMAP_PRESET_CURVE_SRGB)
+            }
+            if (caps.nrModes.contains(CameraMetadata.NOISE_REDUCTION_MODE_MINIMAL))
+                b.set(CaptureRequest.NOISE_REDUCTION_MODE, CameraMetadata.NOISE_REDUCTION_MODE_MINIMAL)
+            if (caps.edgeModes.contains(CameraMetadata.EDGE_MODE_OFF))
+                b.set(CaptureRequest.EDGE_MODE, CameraMetadata.EDGE_MODE_OFF)
+        }
 
         p.focusPoint?.let { f ->
             val half = (minOf(caps.activeW, caps.activeH) * 0.08f).toInt()

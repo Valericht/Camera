@@ -75,7 +75,11 @@ class GlPipeline(private val fps: Int, private val tenBit: Boolean = false) {
     @Volatile var zebra = false
     @Volatile var peaking = false
     @Volatile var previewAspect = 3f / 4f
-    @Volatile var logK = 32f
+    @Volatile var logK = Shaders.LOG_K
+    /** Preview ikut menampilkan kurva LOG (seperti kamera bawaan). */
+    @Volatile var previewLog = false
+    /** Rotasi konten yang sudah ada di matriks SurfaceTexture (0/90/180/270), dibaca tiap frame. */
+    private var stRotation = 0
 
     // Counter metrik (Architecture §18)
     @Volatile var framesRendered = 0L; private set
@@ -161,6 +165,8 @@ class GlPipeline(private val fps: Int, private val tenBit: Boolean = false) {
             logE(Tag.GL, "updateTexImage gagal", e); return
         }
         st.getTransformMatrix(stMatrix)
+        val rot = CropMath.stRotationDeg(stMatrix[0], stMatrix[1])
+        if (rot != stRotation) { stRotation = rot; logI(Tag.GL, "stMatrix rotasi=$rot sensor=${source?.sensorOrientation}") }
         if (awaitingFirstLive) {
             awaitingFirstLive = false
             goLive()
@@ -198,7 +204,7 @@ class GlPipeline(private val fps: Int, private val tenBit: Boolean = false) {
             GLES30.glViewport(0, 0, t.outW, t.outH)
             drawQuad(
                 if (fromFreeze) prog2d else progOes, oes = !fromFreeze,
-                log = t.isEncoder && t.logOn, zebra = !t.isEncoder && zebra, peaking = !t.isEncoder && peaking,
+                log = if (t.isEncoder) t.logOn else previewLog, zebra = !t.isEncoder && zebra, peaking = !t.isEncoder && peaking,
                 stM = if (fromFreeze) identity else stMatrix,
             )
             if (t.isEncoder) {
@@ -214,13 +220,13 @@ class GlPipeline(private val fps: Int, private val tenBit: Boolean = false) {
 
     /**
      * userMatrix = Crop ∘ Mirror ∘ Rotate (dalam ruang tekstur).
-     * TODO(verify): arah rotasi (tanda sudut) harus dikonfirmasi di perangkat untuk kamera depan & belakang.
+     * Rotasi = sensorOrientation dikurangi rotasi yang sudah dikandung stMatrix (positif = konten searah jarum jam).
      */
     private fun setUserMatrix(src: SourceConfig, crop: NormRect, mirror: Boolean, upright: Boolean = false) {
         Matrix.setIdentityM(userMatrix, 0)
         if (!upright) {
             Matrix.translateM(userMatrix, 0, 0.5f, 0.5f, 0f)
-            Matrix.rotateM(userMatrix, 0, -src.sensorOrientation.toFloat(), 0f, 0f, 1f)
+            Matrix.rotateM(userMatrix, 0, CropMath.extraRotationDeg(src.sensorOrientation, stRotation).toFloat(), 0f, 0f, 1f)
             Matrix.translateM(userMatrix, 0, -0.5f, -0.5f, 0f)
         }
         if (mirror) {
